@@ -117,7 +117,16 @@ module.exports = async function handler(req, res) {
       section = section.replace(/SKU:\s*[^<]*/i, "SKU: " + esc(String(product.id).slice(0, 8).toUpperCase()));
       html = html.slice(0, start) + section + html.slice(next);
     }
-    const scripts = '<script type="application/ld+json">' +
+    const bootProduct = {
+      id: product.id, name, slug: product.slug, description,
+      seo_description: product.seo_description || null,
+      image_alt: product.image_alt || null,
+      price, mrp: Number(product.mrp || 0), stock: Number(product.stock || 0),
+      image_url: image, active: true
+    };
+    const bootScript = '<script>window.__ORRIA_PRODUCT_DATA__=' +
+      JSON.stringify(bootProduct).replace(/</g, "\\u003c") + ';</script>';
+    const scripts = bootScript + '<script type="application/ld+json">' +
       JSON.stringify(productJson).replace(/</g, "\\u003c") +
       '</script><script type="application/ld+json">' + JSON.stringify(breadcrumbJson).replace(/</g, "\\u003c") + "</script>";
     html = html.replace("</head>", scripts + "\n</head>");
