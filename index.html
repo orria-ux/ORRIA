@@ -1973,7 +1973,7 @@ openInfo=function(k){var d=INFO[k];if(d&&d.faq){$('#info-title').textContent='Fr
 
 /* ---------- Router ---------- */
 function route(){
-  var p=(location.pathname.match(/^\/products\/[^/]+\/?$/)?'product':(location.hash.match(/^#\/(\w+)/)||[])[1]);if(PAGES.indexOf(p)<0)p='home';
+  var p=(location.pathname.match(/^\/products\/[^\/]+\/?$/)?'product':(location.hash.match(/^#\/(\w+)/)||[])[1]);if(PAGES.indexOf(p)<0)p='home';
   $$('[data-page]').forEach(function(d){var on=d.getAttribute('data-page')===p;d.classList.toggle('hidden',!on);d.classList.toggle('flex',on)});
   var c=!!CHK[p];
   ['store-hdr','store-ftr'].forEach(function(i){$('#'+i).classList.toggle('hidden',c)});
