@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/products/:slug",
+      "destination": "/api/seo-product?slug=:slug"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap"
+    }
+  ]
+}
