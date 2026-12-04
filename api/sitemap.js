@@ -12,7 +12,6 @@ module.exports = async function handler(req, res) {
     const products = await response.json();
     const urls = [
       { loc: SITE + '/', priority: '1.0', changefreq: 'weekly' },
-      { loc: SITE + '/#\/shop', priority: '0.8', changefreq: 'daily' }
     ];
     for (const p of products || []) {
       if (p.slug) urls.push({
