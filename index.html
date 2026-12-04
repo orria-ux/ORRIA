@@ -1598,10 +1598,7 @@ var CHK={cart:1,confirmation:1};
 
 /* ---------- Cart state (seeded from the designed cart rows) ---------- */
 var rowTpl=$('.cart-item').cloneNode(true),bagSec=$('.cart-item').parentNode;
-var cart=$$('.cart-item').map(function(r){
-  var info=$('.flex-col.gap-1',r);
-  return {name:$('h3',r).textContent.trim(),sub:$('p',r).textContent.trim(),tag:$('span',info).textContent.trim(),img:$('img',r).getAttribute('src'),price:+r.getAttribute('data-unit-price'),qty:1};
-});
+var cart=[];
 var discountRate=0,ordered=false;
 function count(){return cart.reduce(function(a,i){return a+i.qty},0)}
 function badge(){var b=$('#cart-count');var t=$('span',b)||b;t.textContent=count();var cb=$('#cart-button');if(cb)cb.setAttribute('aria-label','Shopping bag with '+count()+' items')}
@@ -1637,7 +1634,7 @@ document.addEventListener('click',function(e){
   var t=e.target.closest('button,a');if(!t)return;
   if(t.classList.contains('add-to-bag-btn')||t.classList.contains('quick-add-btn')){
     var card=t.closest('article');
-    addItem({name:$('h3',card).textContent.trim(),sub:'Handcrafted · Orria',tag:'Next Day Dispatch',img:$('img',card).src,price:num($('.tabular-nums .font-title',card)?$('.tabular-nums .font-title',card).textContent:$('.tabular-nums',card).textContent)},t);return;
+    addItem({productId:card.getAttribute('data-product-id')||null,productSlug:card.getAttribute('data-product-slug')||null,name:$('h3',card).textContent.trim(),sub:'Handcrafted · Orria',tag:'ORRIA Product',img:$('img',card).src,price:num($('.tabular-nums .font-title',card)?$('.tabular-nums .font-title',card).textContent:$('.tabular-nums',card).textContent)},t);return;
   }
   if(t.id==='pdp-add-btn'){addItem(pdpItem(),t);return}
   if(t.id==='pdp-buy-btn'){addItem(pdpItem(),t);location.hash='#/cart';return}
@@ -1655,7 +1652,7 @@ document.addEventListener('click',function(e){
 function pdpItem0(){
   var v=$('.variant-btn.border-2')||$('.variant-btn'),vt=v?$('span',v).textContent.trim():'';
   var gift=$('#gift-toggle')&&$('#gift-toggle').checked;
-  return {name:$('h1',$('[data-page=product]')).textContent.trim(),sub:vt+(gift?' · Gift Wrap (Free)':''),tag:gift?'Includes Personal Gift Note':'Next Day Dispatch',img:$('#main-product-image').src,price:num($('#product-price').textContent)};
+  return {productId:(window.__ORRIA_CURRENT_PRODUCT&&window.__ORRIA_CURRENT_PRODUCT.id)||null,productSlug:(window.__ORRIA_CURRENT_PRODUCT&&window.__ORRIA_CURRENT_PRODUCT.slug)||null,name:$('h1',$('[data-page=product]')).textContent.trim(),sub:vt+(gift?' · Gift Wrap (Free)':''),tag:gift?'Includes Personal Gift Note':'ORRIA Product',img:$('#main-product-image').src,price:num($('#product-price').textContent)};
 }
 var buy=$$('[data-page=product] button').filter(function(b){return /Buy Now/.test(b.textContent)})[0];if(buy)buy.id='pdp-buy-btn';
 
@@ -1987,6 +1984,7 @@ function route(){
 }
 addEventListener('hashchange',route);
 renderCart();uiAuth();route();
+window.__ORRIA_APP__={refreshShop:function(){cards=$('[data-page=shop] .product-card');filt();},getCart:function(){return cart;},refreshCart:function(){renderCart();},getMe:function(){return me();},refreshAccount:function(){uiAuth();renderAccount();renderOrders();}};
 })();
 
-</script></body></html>
+</script><script src="/orria-smart.js" defer></script></body></html>
