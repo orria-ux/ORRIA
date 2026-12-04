@@ -585,9 +585,9 @@
       var products = result.data || [];
       window.__ORRIA_PRODUCTS__ = products;
       var fastLabel = document.querySelector("#filter-fast") && document.querySelector("#filter-fast").closest("label");
-      if (fastLabel) fastLabel.innerHTML = fastLabel.innerHTML.replace(/Same Day Dispatch/i, "Dispatch in 1 day");
+      if (fastLabel) fastLabel.innerHTML = fastLabel.innerHTML.replace(/Next Day Dispatch/i, "Dispatch in 1 day");
       var giftLabel = document.querySelector("#filter-gift") && document.querySelector("#filter-gift").closest("label");
-      if (giftLabel) giftLabel.innerHTML = giftLabel.innerHTML.replace(/Gift wrap available/i, "Giftable items");
+      if (giftLabel) giftLabel.innerHTML = giftLabel.innerHTML.replace(/Free Gift Wrap/i, "Giftable items");
       var pathMatch = location.pathname.match(/^\/products\/([^/]+)\/?$/);
       var current = window.__ORRIA_PRODUCT_DATA__ || null;
       if (!current && pathMatch) {
