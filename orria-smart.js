@@ -134,7 +134,7 @@
   function blockPreviewCheckout() {
     document.addEventListener("click", function (event) {
       var button = event.target.closest && event.target.closest("#place-order-btn");
-      if (!button || !/\\.vercel\\.app$/i.test(location.hostname)) return;
+      if (!button || !/\.vercel\.app$/i.test(location.hostname)) return;
       event.preventDefault();
       event.stopImmediatePropagation();
       couponMessage("Preview only: secure checkout is not enabled here. No order has been placed.", true);
