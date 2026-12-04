@@ -21,20 +21,20 @@ async function rest(pathname) {
   return response.json();
 }
 function setMeta(html, attr, key, value) {
-  const re = new RegExp("<meta\\\\s+" + attr + "=[\\"\\\\x27]" + key + "[\\"\\\\x27][^>]*>", "i");
+  const re = new RegExp("<meta\\s+" + attr + "=[\"\\x27]" + key + "[\"\\x27][^>]*>", "i");
   const tag = '<meta ' + attr + '="' + key + '" content="' + esc(value) + '">';
   return re.test(html) ? html.replace(re, tag) : html.replace("</head>", tag + "\\n</head>");
 }
 function replacePageClass(html, page, visible) {
-  const re = new RegExp('(<div\\\\b[^>]*data-page=["\\\\x27]' + page + '["\\\\x27][^>]*class=["\\\\x27])([^"\\\\x27]*)(["\\\\x27])', "i");
+  const re = new RegExp('(<div\\b[^>]*data-page=["\\x27]' + page + '["\\x27][^>]*class=["\\x27])([^"\\x27]*)(["\\x27])', "i");
   return html.replace(re, (all, before, classes, after) => {
-    const list = classes.split(/\\\\s+/).filter(Boolean).filter((x) => x !== "hidden" && x !== "flex");
+    const list = classes.split(/\s+/).filter(Boolean).filter((x) => x !== "hidden" && x !== "flex");
     list.unshift(visible ? "flex" : "hidden");
     return before + Array.from(new Set(list)).join(" ") + after;
   });
 }
 function setAttr(tag, name, value) {
-  const re = new RegExp("(\\\\b" + name + "\\\\s*=\\\\s*)[\\"\\\\x27][^\\"\\\\x27]*[\\"\\\\x27]", "i");
+  const re = new RegExp("(\\b" + name + "\\s*=\\s*)[\"\\x27][^\"\\x27]*[\"\\x27]", "i");
   const replacement = '$1"' + esc(value) + '"';
   return re.test(tag) ? tag.replace(re, replacement) : tag.replace(/>$/, ' ' + name + '="' + esc(value) + '">');
 }
@@ -88,9 +88,9 @@ module.exports = async function handler(req, res) {
     };
 
     let html = fs.readFileSync(path.join(process.cwd(), "index.html"), "utf8");
-    html = html.replace(/<title>[\\s\\S]*?<\\/title>/i, "<title>" + esc(title) + "</title>");
-    html = html.replace(/<meta\\s+name=["']description["'][^>]*>/i, '<meta name="description" content="' + esc(description) + '">');
-    html = html.replace(/<link\\s+rel=["']canonical["'][^>]*>/i, '<link rel="canonical" href="' + esc(canonical) + '">');
+    html = html.replace(/<title>[\s\S]*?<\/title>/i, "<title>" + esc(title) + "</title>");
+    html = html.replace(/<meta\s+name=["']description["'][^>]*>/i, '<meta name="description" content="' + esc(description) + '">');
+    html = html.replace(/<link\s+rel=["']canonical["'][^>]*>/i, '<link rel="canonical" href="' + esc(canonical) + '">');
     html = setMeta(html, "property", "og:title", title);
     html = setMeta(html, "property", "og:description", description);
     html = setMeta(html, "property", "og:url", canonical);
@@ -106,20 +106,20 @@ module.exports = async function handler(req, res) {
     const next = html.indexOf("<div data-page=", start + 20);
     if (start >= 0 && next > start) {
       let section = html.slice(start, next);
-      section = section.replace(/<img\\b[^>]*id=["']main-product-image["'][^>]*>/i, (tag) => {
+      section = section.replace(/<img\b[^>]*id=["']main-product-image["'][^>]*>/i, (tag) => {
         return setAttr(setAttr(tag, "src", image), "alt", name);
       });
-      section = section.replace(/(<h1\\b[^>]*>)[\\s\\S]*?(<\\/h1>)/i, "$1" + esc(name) + "$2");
-      section = section.replace(/(<h1\\b[^>]*>[\\s\\S]*?<\\/h1>\\s*<p\\b[^>]*>)[\\s\\S]*?(<\\/p>)/i,
+      section = section.replace(/(<h1\b[^>]*>)[\s\S]*?(<\/h1>)/i, "$1" + esc(name) + "$2");
+      section = section.replace(/(<h1\b[^>]*>[\s\S]*?<\/h1>\s*<p\b[^>]*>)[\s\S]*?(<\/p>)/i,
         "$1" + esc(description) + "$2");
-      section = section.replace(/(<span\\s+id=["']product-price["'][^>]*>)[\\s\\S]*?(<\\/span>)/i,
+      section = section.replace(/(<span\s+id=["']product-price["'][^>]*>)[\s\S]*?(<\/span>)/i,
         "$1₹" + money(price) + "$2");
-      section = section.replace(/SKU:\\s*[^<]*/i, "SKU: " + esc(String(product.id).slice(0, 8).toUpperCase()));
+      section = section.replace(/SKU:\s*[^<]*/i, "SKU: " + esc(String(product.id).slice(0, 8).toUpperCase()));
       html = html.slice(0, start) + section + html.slice(next);
     }
     const scripts = '<script type="application/ld+json">' +
-      JSON.stringify(productJson).replace(/</g, "\\\\u003c") +
-      '</script><script type="application/ld+json">' + JSON.stringify(breadcrumbJson).replace(/</g, "\\\\u003c") + "</script>";
+      JSON.stringify(productJson).replace(/</g, "\\u003c") +
+      '</script><script type="application/ld+json">' + JSON.stringify(breadcrumbJson).replace(/</g, "\\u003c") + "</script>";
     html = html.replace("</head>", scripts + "\\n</head>");
     res.status(200).setHeader("Content-Type", "text/html; charset=utf-8");
     res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=3600");
