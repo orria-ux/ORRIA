@@ -43,7 +43,7 @@ module.exports = async function handler(req, res) {
   const slug = String((req.query && req.query.slug) || "").trim().toLowerCase();
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return res.status(404).end("Product not found");
   try {
-    const rows = await rest("products?select=id,name,slug,description,price,mrp,stock,image_url,active&slug=eq." +
+    const rows = await rest("products?select=id,name,slug,description,seo_title,seo_description,image_alt,price,mrp,stock,image_url,active&slug=eq." +
       encodeURIComponent(slug) + "&active=eq.true&limit=1");
     const product = rows && rows[0];
     if (!product) {
@@ -54,8 +54,8 @@ module.exports = async function handler(req, res) {
       encodeURIComponent(product.id) + "&order=sort_order.asc").catch(() => []);
     const image = (images[0] && images[0].image_url) || product.image_url || "";
     const name = String(product.name || "Handcrafted home décor");
-    const title = name + " | Orria Home Decor";
-    const description = String(product.description ||
+    const title = String(product.seo_title || (name + " | Orria Home Decor"));
+    const description = String(product.seo_description || product.description ||
       ("Shop " + name + " at Orria Home Decor. Discover handcrafted home décor and thoughtful gifts.")).slice(0, 300);
     const canonical = SITE + "/products/" + encodeURIComponent(product.slug);
     const price = Number(product.price || 0);
@@ -107,7 +107,7 @@ module.exports = async function handler(req, res) {
     if (start >= 0 && next > start) {
       let section = html.slice(start, next);
       section = section.replace(/<img\b[^>]*id=["']main-product-image["'][^>]*>/i, (tag) => {
-        return setAttr(setAttr(tag, "src", image), "alt", name);
+        return setAttr(setAttr(tag, "src", image), "alt", product.image_alt || name);
       });
       section = section.replace(/(<h1\b[^>]*>)[\s\S]*?(<\/h1>)/i, "$1" + esc(name) + "$2");
       section = section.replace(/(<h1\b[^>]*>[\s\S]*?<\/h1>\s*<p\b[^>]*>)[\s\S]*?(<\/p>)/i,
@@ -120,7 +120,7 @@ module.exports = async function handler(req, res) {
     const scripts = '<script type="application/ld+json">' +
       JSON.stringify(productJson).replace(/</g, "\\u003c") +
       '</script><script type="application/ld+json">' + JSON.stringify(breadcrumbJson).replace(/</g, "\\u003c") + "</script>";
-    html = html.replace("</head>", scripts + "\\n</head>");
+    html = html.replace("</head>", scripts + "\n</head>");
     res.status(200).setHeader("Content-Type", "text/html; charset=utf-8");
     res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=3600");
     return res.end(html);
