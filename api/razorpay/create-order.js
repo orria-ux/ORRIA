@@ -83,9 +83,19 @@ module.exports = async function handler(req, res) {
     }
 
     subtotal = Math.round(subtotal * 100) / 100;
-    const discount = couponCode === 'ORRIA150' && subtotal >= 2999 ? 150 : 0;
+    let discount = 0;
+    if (couponCode) {
+      const coupon = await supabase('rpc/validate_orria_coupon', {
+        method: 'POST',
+        body: JSON.stringify({ p_code: couponCode, p_subtotal: subtotal })
+      });
+      if (!coupon || coupon.valid !== true) {
+        return json(res, 400, { error: coupon?.error || 'This coupon is invalid or inactive.' });
+      }
+      discount = Math.min(subtotal, Number(coupon.discountAmount || 0));
+    }
     const discounted = Math.max(0, subtotal - discount);
-    const shipping = discounted >= 1999 ? 0 : 99;
+    const shipping = 0;
     const total = Math.round((discounted + shipping) * 100) / 100;
     if (!Number.isInteger(Number(body.amount)) || Number(body.amount) !== total) {
       return json(res, 409, { error: 'Order total changed. Please refresh checkout and try again.' });
