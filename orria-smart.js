@@ -131,6 +131,189 @@
       }
     }, true);
   }
+  function showAuthError(id, message) {
+    var node = document.getElementById(id);
+    if (!node) return;
+    node.textContent = message || "";
+    node.classList.toggle("hidden", !message);
+  }
+  function deliveryInputs() {
+    var sections = Array.prototype.slice.call(document.querySelectorAll('[data-page="cart"] section'));
+    var section = sections.find(function (node) {
+      var heading = node.querySelector("h2");
+      return heading && /Delivery & Recipient Details/i.test(heading.textContent);
+    });
+    return section ? Array.prototype.slice.call(section.querySelectorAll('input[type="text"],input[type="tel"]')).slice(0, 5) : [];
+  }
+  function fillDelivery(user) {
+    var fields = deliveryInputs();
+    var values = user ? [user.name, user.phone, user.street, user.pin, user.city] : ["", "", "", "", ""];
+    fields.forEach(function (field, index) {
+      if (!field.value || field.value === "Ananya Verma" || field.value === "+91 98765 43210" ||
+          field.value === "B-42, Greater Kailash Part I" || field.value === "110048" || field.value === "New Delhi, Delhi") {
+        field.value = values[index] || "";
+      }
+    });
+  }
+  async function syncCustomer(session) {
+    if (!session || !session.user) {
+      window.__ORRIA_SMART_USER = null;
+      if (window.__ORRIA_APP__ && window.__ORRIA_APP__.setUser) window.__ORRIA_APP__.setUser(null);
+      return;
+    }
+    var authUser = session.user;
+    var meta = authUser.user_metadata || {};
+    var customerResult = await client.from("customers")
+      .select("id,name,email,phone")
+      .eq("auth_user_id", authUser.id)
+      .maybeSingle();
+    if (customerResult.error) throw customerResult.error;
+    var customer = customerResult.data;
+    if (!customer) {
+      var created = await client.from("customers").upsert({
+        auth_user_id: authUser.id,
+        name: meta.full_name || meta.name || String(authUser.email || "").split("@")[0],
+        email: authUser.email,
+        phone: meta.phone || null
+      }, { onConflict: "auth_user_id" }).select("id,name,email,phone").single();
+      if (created.error) throw created.error;
+      customer = created.data;
+    }
+    var addressResult = await client.from("addresses")
+      .select("id,name,phone,address_line1,city,state,pincode")
+      .eq("customer_id", customer.id)
+      .order("created_at", { ascending: false })
+      .limit(1);
+    if (addressResult.error) throw addressResult.error;
+    var address = (addressResult.data || [])[0] || null;
+    var orderResult = await client.from("orders")
+      .select("id,order_number,total,status,payment_status,created_at,delivery_address,order_items(product_name,price,quantity,product_id,products(image_url))")
+      .eq("email", authUser.email)
+      .order("created_at", { ascending: false })
+      .limit(20);
+    if (orderResult.error) throw orderResult.error;
+    var orders = (orderResult.data || []).map(function (order) {
+      return {
+        id: order.order_number,
+        dbId: order.id,
+        date: new Date(order.created_at).getTime(),
+        total: Number(order.total || 0),
+        status: order.status,
+        payment_status: order.payment_status,
+        addr: order.delivery_address || "",
+        items: (order.order_items || []).map(function (item) {
+          return {
+            productId: item.product_id,
+            name: item.product_name,
+            sub: "",
+            img: item.products && item.products.image_url || "",
+            qty: Number(item.quantity || 0),
+            price: Number(item.price || 0)
+          };
+        })
+      };
+    });
+    var user = {
+      id: authUser.id,
+      customerId: customer.id,
+      email: authUser.email,
+      name: customer.name || meta.full_name || "",
+      phone: customer.phone || meta.phone || "",
+      street: address && address.address_line1 || meta.street || "",
+      pin: address && address.pincode || meta.pin || "",
+      city: address ? [address.city, address.state].filter(Boolean).join(", ") : (meta.city || ""),
+      addressId: address && address.id || null,
+      orders: orders
+    };
+    window.__ORRIA_SMART_USER = user;
+    if (window.__ORRIA_APP__ && window.__ORRIA_APP__.setUser) window.__ORRIA_APP__.setUser(user);
+    fillDelivery(user);
+  }
+  function bindAuth() {
+    document.addEventListener("click", async function (event) {
+      var signup = event.target.closest && event.target.closest("#signup-form [data-submit]");
+      var login = event.target.closest && event.target.closest("#login-form [data-submit]");
+      var logout = event.target.closest && event.target.closest("#logout-btn");
+      var saveProfile = event.target.closest && event.target.closest("#profile-form [data-submit]");
+      if (!signup && !login && !logout && !saveProfile) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      try {
+        if (signup) {
+          var name = document.getElementById("su-name").value.trim();
+          var email = document.getElementById("su-email").value.trim().toLowerCase();
+          var phone = document.getElementById("su-phone").value.replace(/\D/g, "").slice(-10);
+          var password = document.getElementById("su-pass").value;
+          if (name.length < 2) return showAuthError("su-err", "Please enter your full name.");
+          if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return showAuthError("su-err", "Please enter a valid email address.");
+          if (phone && !/^\d{10}$/.test(phone)) return showAuthError("su-err", "Please enter a valid 10-digit mobile number.");
+          if (password.length < 8) return showAuthError("su-err", "Password must be at least 8 characters.");
+          var signUp = await client.auth.signUp({ email: email, password: password, options: { data: { full_name: name, phone: phone } } });
+          if (signUp.error) throw signUp.error;
+          if (signUp.data.session) {
+            await syncCustomer(signUp.data.session);
+            showAuthError("su-err", "");
+            location.hash = "#/account";
+          } else {
+            showAuthError("su-err", "Account created. Check your email to confirm it, then log in.");
+          }
+        } else if (login) {
+          var loginEmail = document.getElementById("li-email").value.trim().toLowerCase();
+          var loginPassword = document.getElementById("li-pass").value;
+          var signedIn = await client.auth.signInWithPassword({ email: loginEmail, password: loginPassword });
+          if (signedIn.error) throw signedIn.error;
+          await syncCustomer(signedIn.data.session);
+          showAuthError("li-err", "");
+          location.hash = "#/account";
+        } else if (logout) {
+          await client.auth.signOut();
+          window.__ORRIA_SMART_USER = null;
+          if (window.__ORRIA_APP__ && window.__ORRIA_APP__.setUser) window.__ORRIA_APP__.setUser(null);
+          location.hash = "#/home";
+        } else if (saveProfile) {
+          var user = window.__ORRIA_SMART_USER;
+          if (!user) return showAuthError("pf-msg", "Please log in again.");
+          var fullName = document.getElementById("pf-name").value.trim();
+          var mobile = document.getElementById("pf-phone").value.replace(/\D/g, "").slice(-10);
+          var street = document.getElementById("pf-street").value.trim();
+          var pin = document.getElementById("pf-pin").value.trim();
+          var cityState = document.getElementById("pf-city").value.trim();
+          if (!fullName || !/^\d{10}$/.test(mobile) || !/^\d{6}$/.test(pin) || !street || !cityState) {
+            return showAuthError("pf-msg", "Enter name, valid 10-digit mobile, full address, city and 6-digit PIN.");
+          }
+          var parts = cityState.split(",");
+          var city = parts.shift().trim();
+          var state = parts.join(",").trim() || city;
+          var authUpdate = await client.auth.updateUser({ data: { full_name: fullName, phone: mobile, street: street, pin: pin, city: cityState } });
+          if (authUpdate.error) throw authUpdate.error;
+          var customerUpdate = await client.from("customers").update({ name: fullName, phone: mobile }).eq("id", user.customerId);
+          if (customerUpdate.error) throw customerUpdate.error;
+          var addressRow = { customer_id: user.customerId, name: fullName, phone: mobile, address_line1: street, city: city, state: state, pincode: pin };
+          var addressSave = user.addressId
+            ? await client.from("addresses").update(addressRow).eq("id", user.addressId)
+            : await client.from("addresses").insert(addressRow);
+          if (addressSave.error) throw addressSave.error;
+          var refreshed = await client.auth.getSession();
+          await syncCustomer(refreshed.data.session);
+          showAuthError("pf-msg", "Saved ✓");
+        }
+      } catch (error) {
+        console.error("ORRIA customer account:", error);
+        var target = signup ? "su-err" : login ? "li-err" : "pf-msg";
+        showAuthError(target, error.message || "Unable to complete this action. Please try again.");
+      }
+    }, true);
+  }
+  async function restoreSession() {
+    var result = await client.auth.getSession();
+    if (result.error) throw result.error;
+    if (result.data.session) await syncCustomer(result.data.session);
+    client.auth.onAuthStateChange(function (_event, session) {
+      Promise.resolve().then(function () { return syncCustomer(session); }).catch(function (error) {
+        console.error("ORRIA session sync:", error);
+      });
+    });
+  }
   function blockPreviewCheckout() {
     document.addEventListener("click", function (event) {
       var button = event.target.closest && event.target.closest("#place-order-btn");
@@ -147,6 +330,8 @@
       window.ORRIA_SB = client;
       bindCoupon();
       blockPreviewCheckout();
+      bindAuth();
+      await restoreSession();
       var result = await client.from("products")
         .select("id,name,slug,description,seo_title,seo_description,image_alt,price,mrp,stock,image_url,active,category_id")
         .eq("active", true)
