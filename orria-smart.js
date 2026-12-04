@@ -237,6 +237,12 @@
       var saveProfile = event.target.closest && event.target.closest("#profile-form [data-submit]");
       if (!signup && !login && !logout && !saveProfile) return;
       event.preventDefault();
+      if (/\\.vercel\\.app$/i.test(location.hostname) && (signup || login || saveProfile)) {
+        event.stopImmediatePropagation();
+        showAuthError(signup ? "su-err" : login ? "li-err" : "pf-msg",
+          "Preview is read-only for customer accounts. No live customer record was changed.");
+        return;
+      }
       event.stopImmediatePropagation();
       try {
         if (signup) {
@@ -313,6 +319,10 @@
       var input = document.getElementById("track-order-input");
       var message = document.getElementById("track-status-msg");
       var orderNumber = input && input.value.trim();
+      if (/\\.vercel\\.app$/i.test(location.hostname)) {
+        if (message) { message.textContent = "Live order tracking is disabled in this preview."; message.classList.remove("hidden"); }
+        return;
+      }
       var user = window.__ORRIA_SMART_USER;
       if (!user) {
         if (message) { message.textContent = "Log in to view your order tracking."; message.classList.remove("hidden"); }
