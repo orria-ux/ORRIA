@@ -373,13 +373,183 @@
       });
     });
   }
+  function checkoutMessage(message, isError) {
+    var button = document.getElementById("place-order-btn");
+    if (!button) return;
+    var node = document.getElementById("checkout-status");
+    if (!node) {
+      node = document.createElement("p");
+      node.id = "checkout-status";
+      node.className = "font-body text-body-md " + (isError ? "text-light-error" : "text-light-secondary");
+      button.parentNode.insertBefore(node, button);
+    }
+    node.textContent = message;
+    node.classList.toggle("text-light-error", !!isError);
+    node.classList.toggle("text-light-secondary", !isError);
+    node.classList.remove("hidden");
+  }
+  function checkoutBusy(busy) {
+    var button = document.getElementById("place-order-btn");
+    var label = document.getElementById("pay-btn-label");
+    if (!button) return;
+    button.disabled = !!busy;
+    button.classList.toggle("opacity-50", !!busy);
+    if (label && busy) label.textContent = "Processing…";
+    if (label && !busy) {
+      var total = document.getElementById("summary-total");
+      label.textContent = total ? "Pay " + total.textContent : "Place order";
+    }
+  }
+  function loadRazorpaySdk() {
+    if (window.Razorpay) return Promise.resolve();
+    return new Promise(function (resolve, reject) {
+      var script = document.createElement("script");
+      script.src = "https://checkout.razorpay.com/v1/checkout.js";
+      script.onload = resolve;
+      script.onerror = function () { reject(new Error("Razorpay checkout could not be loaded.")); };
+      document.head.appendChild(script);
+    });
+  }
+  function confirmation(orderNumber) {
+    var page = document.querySelector('[data-page="confirmation"]');
+    if (page) {
+      Array.prototype.slice.call(page.querySelectorAll("*")).forEach(function (node) {
+        if (!node.children.length && node.textContent.indexOf("ORR-2026-8419") >= 0) {
+          node.textContent = node.textContent.replace(/ORR-2026-8419/g, orderNumber);
+        }
+      });
+    }
+    var track = document.getElementById("track-order-input");
+    if (track) track.value = orderNumber;
+    location.hash = "#/confirmation";
+  }
+  async function finishOrder(orderNumber, session, message) {
+    await syncCustomer(session);
+    if (window.__ORRIA_APP__ && window.__ORRIA_APP__.clearCart) window.__ORRIA_APP__.clearCart();
+    window.__ORRIA_COUPON_CODE = null;
+    var couponInput = document.getElementById("coupon-input");
+    if (couponInput) couponInput.value = "";
+    if (window.__ORRIA_APP__ && window.__ORRIA_APP__.clearCoupon) window.__ORRIA_APP__.clearCoupon();
+    confirmation(orderNumber);
+    checkoutMessage(message, false);
+  }
+  async function startCheckout() {
+    var user = window.__ORRIA_SMART_USER;
+    if (!user) {
+      location.hash = "#/account";
+      return checkoutMessage("Log in before placing an order.", true);
+    }
+    var cart = window.__ORRIA_APP__ && window.__ORRIA_APP__.getCart ? window.__ORRIA_APP__.getCart() : [];
+    if (!cart.length) return checkoutMessage("Your bag is empty.", true);
+    if (cart.some(function (item) { return !item.productId; })) {
+      return checkoutMessage("One or more items are not linked to the product catalogue. Remove them and add them again.", true);
+    }
+    var fields = deliveryInputs();
+    var name = fields[0] && fields[0].value.trim();
+    var phone = fields[1] && fields[1].value.replace(/\D/g, "").slice(-10);
+    var street = fields[2] && fields[2].value.trim();
+    var pin = fields[3] && fields[3].value.trim();
+    var city = fields[4] && fields[4].value.trim();
+    if (!name || !/^\d{10}$/.test(phone || "") || !street || !/^\d{6}$/.test(pin || "") || !city) {
+      return checkoutMessage("Enter recipient name, 10-digit mobile, full address, city and 6-digit PIN.", true);
+    }
+    var sessionResult = await client.auth.getSession();
+    if (sessionResult.error) throw sessionResult.error;
+    var session = sessionResult.data.session;
+    if (!session) {
+      location.hash = "#/account";
+      return checkoutMessage("Your session expired. Log in again to continue.", true);
+    }
+    var selectedMethod = document.querySelector('input[name="payment-method"]:checked');
+    var selectedLabel = selectedMethod && selectedMethod.closest("label");
+    var isCod = !!(selectedLabel && /Cash on Delivery/i.test(selectedLabel.textContent));
+    var orderNumber = "ORR-" + String(Math.floor(1000000000 + Math.random() * 9000000000));
+    var payload = {
+      orderNumber: orderNumber,
+      pin: pin,
+      customer: { name: name, phone: phone, email: user.email },
+      address: street + ", " + city,
+      items: cart.map(function (item) {
+        return { id: item.productId, qty: Number(item.qty || 1), variant: item.sub || "Standard", personal: "" };
+      }),
+      couponCode: window.__ORRIA_COUPON_CODE || ""
+    };
+    checkoutBusy(true);
+    try {
+      if (isCod) {
+        var codResponse = await fetch("/api/orders/create-cod", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token },
+          body: JSON.stringify(payload)
+        });
+        var codData = await codResponse.json();
+        if (!codResponse.ok || !codData.created) throw new Error(codData.error || "COD order could not be placed.");
+        await finishOrder(orderNumber, session, "Order confirmed. Payment is due at delivery.");
+      } else {
+        var amountNode = document.getElementById("summary-total");
+        var amount = Number((amountNode && amountNode.textContent || "").replace(/[^\d.]/g, ""));
+        payload.amount = amount;
+        var createResponse = await fetch("/api/razorpay/create-order", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token },
+          body: JSON.stringify(payload)
+        });
+        var createData = await createResponse.json();
+        if (!createResponse.ok || !createData.razorpayOrderId) throw new Error(createData.error || "Payment order could not be created.");
+        await loadRazorpaySdk();
+        var checkout = new window.Razorpay({
+          key: createData.keyId,
+          amount: createData.amount,
+          currency: createData.currency,
+          name: "Orria Home Decor",
+          description: "Order " + orderNumber,
+          order_id: createData.razorpayOrderId,
+          prefill: { name: name, email: user.email, contact: phone },
+          notes: { order_number: orderNumber },
+          modal: { ondismiss: function () { checkoutBusy(false); } },
+          handler: async function (paymentResponse) {
+            try {
+              var verifyResponse = await fetch("/api/razorpay/verify-payment", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token },
+                body: JSON.stringify(Object.assign({ orderNumber: orderNumber }, paymentResponse))
+              });
+              var verifyData = await verifyResponse.json();
+              if (!verifyResponse.ok || verifyData.verified !== true) throw new Error(verifyData.error || "Payment verification is pending.");
+              await finishOrder(orderNumber, session, "Payment verified. Your order is confirmed.");
+            } catch (error) {
+              checkoutBusy(false);
+              checkoutMessage(error.message || "Payment verification is pending. Keep your payment ID for support.", true);
+            }
+          }
+        });
+        checkout.on("payment.failed", function (event) {
+          checkoutBusy(false);
+          checkoutMessage(event.error && event.error.description || "Payment failed. Your order has not been confirmed.", true);
+        });
+        checkout.open();
+      }
+    } catch (error) {
+      console.error("ORRIA checkout:", error);
+      checkoutBusy(false);
+      checkoutMessage(error.message || "Checkout failed. Please try again.", true);
+    }
+  }
   function blockPreviewCheckout() {
     document.addEventListener("click", function (event) {
       var button = event.target.closest && event.target.closest("#place-order-btn");
-      if (!button || !/\.vercel\.app$/i.test(location.hostname)) return;
+      if (!button) return;
       event.preventDefault();
       event.stopImmediatePropagation();
-      couponMessage("Preview only: secure checkout is not enabled here. No order has been placed.", true);
+      if (/\.vercel\.app$/i.test(location.hostname)) {
+        couponMessage("Preview only: payment credentials are not connected here. No order has been placed.", true);
+        return;
+      }
+      startCheckout().catch(function (error) {
+        console.error("ORRIA checkout:", error);
+        checkoutBusy(false);
+        checkoutMessage(error.message || "Checkout failed. Please try again.", true);
+      });
     }, true);
   }
   async function boot() {
