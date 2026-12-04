@@ -8,5 +8,10 @@
       "source": "/sitemap.xml",
       "destination": "/api/sitemap"
     }
-  ]
+  ],
+  "functions": {
+    "api/seo-product.js": {
+      "includeFiles": "index.html"
+    }
+  }
 }
