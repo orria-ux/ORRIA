@@ -32,7 +32,7 @@
     var stock = Number(p.stock || 0);
     var category = p.categories || {};
     var tags = [].concat(Array.isArray(p.gift_tags) ? p.gift_tags : [], category.slug || "", category.name || "").join(" ").toLowerCase();
-    var fast = Number(p.dispatch_days || 3) <= 1;
+    var fast = Number(p.dispatch_days == null ? 3 : p.dispatch_days) <= 1;
     var giftable = !!p.is_giftable;
     return '<article data-product-id="' + esc(p.id) + '" data-product-slug="' + esc(slug) +
       '" data-tags="' + esc(tags) + '" data-price="' + price + '" data-fast="' + fast + '" data-gift="' + giftable + '" class="product-card h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-3 flex flex-col gap-3 transition-shadow duration-surface-enter hover:shadow-md">' +
