@@ -1,0 +1,469 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ORRIA — Shop Collection</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#6E2D13',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#8C4328',
+        'light-on-primary-container': '#FFC0AB',
+        'light-secondary': '#526354',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D2E5D2',
+        'light-on-secondary-container': '#566758',
+        'light-tertiary': '#00484B',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#006265',
+        'light-on-tertiary-container': '#90DBDE',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FCF9F4',
+        'light-on-background': '#1C1C19',
+        'light-surface': '#FCF9F4',
+        'light-surface-dim': '#DCDAD5',
+        'light-surface-bright': '#FCF9F4',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F6F3EE',
+        'light-surface-container': '#F0EDE9',
+        'light-surface-container-high': '#EBE8E3',
+        'light-surface-container-highest': '#E5E2DD',
+        'light-on-surface': '#1C1C19',
+        'light-surface-variant': '#F7DDD5',
+        'light-on-surface-variant': '#54433D',
+        'light-outline': '#87736C',
+        'light-outline-variant': '#DAC1BA',
+        'light-inverse-surface': '#31302D',
+        'light-inverse-on-surface': '#F3F0EB',
+        'light-inverse-primary': '#FFB59C',
+        'dark-primary': '#FFB59C',
+        'dark-on-primary': '#591D05',
+        'dark-primary-container': '#8C4328',
+        'dark-on-primary-container': '#FFC0AB',
+        'dark-secondary': '#B9CBB9',
+        'dark-on-secondary': '#243427',
+        'dark-secondary-container': '#3A4B3D',
+        'dark-on-secondary-container': '#A8BAA8',
+        'dark-tertiary': '#89D3D6',
+        'dark-on-tertiary': '#003738',
+        'dark-tertiary-container': '#006265',
+        'dark-on-tertiary-container': '#90DBDE',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#131411',
+        'dark-on-background': '#E5E2DD',
+        'dark-surface': '#131411',
+        'dark-surface-dim': '#131411',
+        'dark-surface-bright': '#3A3936',
+        'dark-surface-container-lowest': '#0E0E0C',
+        'dark-surface-container-low': '#1C1C19',
+        'dark-surface-container': '#20201D',
+        'dark-surface-container-high': '#2A2A27',
+        'dark-surface-container-highest': '#353532',
+        'dark-on-surface': '#E5E2DD',
+        'dark-surface-variant': '#54433D',
+        'dark-on-surface-variant': '#DAC1BA',
+        'dark-outline': '#A28C85',
+        'dark-outline-variant': '#54433D',
+        'dark-inverse-surface': '#E5E2DD',
+        'dark-inverse-on-surface': '#31302D',
+        'dark-inverse-primary': '#94492E',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Playfair Display"', 'sans-serif'],
+        'headline': ['"Playfair Display"', 'sans-serif'],
+        'title': ['"Raleway"', 'sans-serif'],
+        'body': ['"Raleway"', 'sans-serif'],
+        'label': ['"Raleway"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '500' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0.15px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '250ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&amp;family=Raleway:wght@400;500;600;700&amp;family=Spline+Sans+Mono&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <!-- Top Utility & Main Header (Verbatim shell parity) -->
+  <header class="sticky top-0 z-40 bg-light-surface-container-lowest border-b border-light-outline-variant">
+    <div class="max-w-7xl mx-auto px-page-margin py-3 flex items-center justify-between gap-gutter-lg">
+      <div class="flex items-center gap-gutter-lg shrink-0">
+        <a href="/" class="flex flex-col leading-none">
+          <span class="font-display text-headline-md text-light-primary tracking-tight" data-design-text-token="headline-md">ORRIA</span>
+          <span class="font-label text-label-sm text-light-on-surface-variant uppercase tracking-widest" data-design-text-token="label-sm">Home Decor</span>
+        </a>
+
+        <button type="button" class="hidden lg:inline-flex items-center gap-gutter-xs rounded-full bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2 font-body text-body-md text-light-on-surface transition-colors duration-state-change hover:bg-light-surface-container">
+          <span class="material-symbols-outlined text-light-primary text-title-md" aria-hidden="true">location_on</span>
+          <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Deliver to:</span>
+          <span class="font-label text-label-md text-light-on-surface tabular-nums" data-design-text-token="label-md">New Delhi 110001</span>
+          <span class="material-symbols-outlined text-light-on-surface-variant text-title-md" aria-hidden="true">expand_more</span>
+        </button>
+      </div>
+
+      <div class="flex-1 max-w-xl hidden md:block">
+        <!-- COMPONENT: input-field-icon -->
+        <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="relative flex items-center w-full">
+          <span class="material-symbols-outlined absolute left-4 text-light-on-surface-variant text-title-md pointer-events-none" aria-hidden="true">search</span>
+          <input type="search" placeholder="Search for stoneware vases, brass lamps, wall art, gifts..." class="w-full rounded-full border border-light-outline-variant bg-light-surface-container-low pl-11 pr-4 py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:bg-light-surface-container-lowest focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+        </label>
+      </div>
+
+      <div class="flex items-center gap-gutter-sm shrink-0">
+        <span class="hidden sm:inline-flex items-center gap-1 rounded-full bg-light-surface-container-low px-3 py-1.5 font-label text-label-md text-light-on-surface" data-design-text-token="label-md">
+          INR ₹
+        </span>
+
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Saved wishlist" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface transition-colors duration-state-change hover:bg-light-surface-container-low hover:text-light-primary">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">favorite</span>
+        </button>
+
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Account" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface transition-colors duration-state-change hover:bg-light-surface-container-low hover:text-light-primary">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">person</span>
+        </button>
+
+        <a href="../orria-checkout/OrriaCheckout.html" id="cart-button" aria-label="Shopping bag with 2 items" class="relative inline-flex items-center gap-2 rounded-full bg-light-primary text-light-on-primary px-4 py-2 font-label text-label-md transition-colors duration-state-change hover:bg-light-primary-container">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">shopping_bag</span>
+          <span data-design-text-token="label-md">Bag</span>
+          <span id="cart-count" data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" aria-hidden="true" class="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-light-surface-container-lowest text-light-primary font-label text-label-md tabular-nums">
+            <span data-design-text-token="label-md">2</span>
+          </span>
+        </a>
+      </div>
+    </div>
+
+    <nav aria-label="Primary categories" class="bg-light-surface-container-low border-t border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-page-margin py-2.5 flex items-center justify-between gap-gutter-md overflow-x-auto">
+        <a href="/" class="inline-flex items-center gap-1.5 shrink-0 font-label text-label-md text-light-primary hover:text-light-primary-container">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">bolt</span>
+          <span data-design-text-token="label-md">Same Day Dispatch</span>
+        </a>
+        <a href="#catalog" class="shrink-0 font-label text-label-md text-light-primary" data-design-text-token="label-md">Vases &amp; Ceramics</a>
+        <a href="#catalog" class="shrink-0 font-label text-label-md text-light-on-surface hover:text-light-primary" data-design-text-token="label-md">Lamps &amp; Lighting</a>
+        <a href="#catalog" class="shrink-0 font-label text-label-md text-light-on-surface hover:text-light-primary" data-design-text-token="label-md">Wall Art &amp; Mirrors</a>
+        <a href="#catalog" class="shrink-0 font-label text-label-md text-light-on-surface hover:text-light-primary" data-design-text-token="label-md">Cushions &amp; Throws</a>
+        <a href="#catalog" class="shrink-0 font-label text-label-md text-light-on-surface hover:text-light-primary" data-design-text-token="label-md">Planters &amp; Greens</a>
+        <a href="#catalog" class="shrink-0 font-label text-label-md text-light-on-surface hover:text-light-primary" data-design-text-token="label-md">Housewarming Gifts</a>
+        <a href="#catalog" class="shrink-0 font-label text-label-md text-light-on-surface hover:text-light-primary" data-design-text-token="label-md">Brass &amp; Festive</a>
+        <a href="#catalog" class="shrink-0 font-label text-label-md text-light-secondary hover:text-light-primary" data-design-text-token="label-md">Under ₹999</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="catalog" class="flex-1 flex flex-col gap-gutter-xl py-6 pb-12 max-w-7xl mx-auto w-full px-page-margin">
+
+    <!-- Collection Header Banner -->
+    <section class="rounded-xl bg-light-surface-container-low border border-light-outline-variant p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+      <div class="flex flex-col gap-1">
+        <span class="font-label text-label-md text-light-primary" data-design-text-token="label-md">CURATED COLLECTION</span>
+        <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Home Decor &amp; Housewarming Gifts</h1>
+        <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Artisanal brass, stoneware, lighting, and handloom accents ready for fast pan-India dispatch.</p>
+      </div>
+      <div class="flex items-center gap-gutter-sm shrink-0">
+        <span class="rounded-full bg-light-surface-container-lowest border border-light-outline-variant px-4 py-2 font-label text-label-md text-light-on-surface tabular-nums" data-design-text-token="label-md">
+          Showing 6 of 24 Pieces
+        </span>
+      </div>
+    </section>
+
+    <!-- 2-Column Filter Sidebar + Product Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+      <!-- Filter Sidebar -->
+      <aside class="lg:col-span-3 rounded-lg bg-light-surface-container-low border border-light-outline-variant p-5 flex flex-col gap-gutter-lg">
+        <div class="flex items-center justify-between pb-3 border-b border-light-outline-variant">
+          <h2 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Filters</h2>
+          <button type="button" id="reset-filters" class="font-label text-label-md text-light-primary hover:underline" data-design-text-token="label-md">Reset All</button>
+        </div>
+
+        <!-- Price Range -->
+        <div class="flex flex-col gap-2">
+          <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Price Range</h3>
+          <label class="inline-flex items-center gap-2 font-body text-body-md text-light-on-surface cursor-pointer">
+            <input type="radio" name="price-filter" value="all" checked class="text-light-primary focus:ring-light-primary">
+            <span data-design-text-token="body-md">All Prices</span>
+          </label>
+          <label class="inline-flex items-center gap-2 font-body text-body-md text-light-on-surface cursor-pointer">
+            <input type="radio" name="price-filter" value="under1500" class="text-light-primary focus:ring-light-primary">
+            <span class="tabular-nums" data-design-text-token="body-md">Under ₹1,500</span>
+          </label>
+          <label class="inline-flex items-center gap-2 font-body text-body-md text-light-on-surface cursor-pointer">
+            <input type="radio" name="price-filter" value="1500to3000" class="text-light-primary focus:ring-light-primary">
+            <span class="tabular-nums" data-design-text-token="body-md">₹1,500 – ₹3,000</span>
+          </label>
+          <label class="inline-flex items-center gap-2 font-body text-body-md text-light-on-surface cursor-pointer">
+            <input type="radio" name="price-filter" value="above3000" class="text-light-primary focus:ring-light-primary">
+            <span class="tabular-nums" data-design-text-token="body-md">Above ₹3,000</span>
+          </label>
+        </div>
+
+        <!-- Delivery & Gifting -->
+        <div class="flex flex-col gap-2 pt-3 border-t border-light-outline-variant">
+          <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Delivery &amp; Gifting</h3>
+          <label class="inline-flex items-center gap-2 font-body text-body-md text-light-on-surface cursor-pointer">
+            <input type="checkbox" id="filter-fast" class="rounded border-light-outline text-light-primary focus:ring-light-primary">
+            <span data-design-text-token="body-md">Next Day Dispatch</span>
+          </label>
+          <label class="inline-flex items-center gap-2 font-body text-body-md text-light-on-surface cursor-pointer">
+            <input type="checkbox" id="filter-gift" class="rounded border-light-outline text-light-primary focus:ring-light-primary">
+            <span data-design-text-token="body-md">Free Gift Wrap</span>
+          </label>
+        </div>
+
+        <!-- Occasion -->
+        <div class="flex flex-col gap-2 pt-3 border-t border-light-outline-variant">
+          <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Occasion</h3>
+          <div class="flex flex-wrap gap-gutter-xs">
+            <span class="rounded-full bg-light-surface-container-lowest border border-light-outline-variant px-3 py-1 font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Housewarming</span>
+            <span class="rounded-full bg-light-surface-container-lowest border border-light-outline-variant px-3 py-1 font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Festive</span>
+            <span class="rounded-full bg-light-surface-container-lowest border border-light-outline-variant px-3 py-1 font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Living Room</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Product Grid -->
+      <div class="lg:col-span-9 flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-md">
+          <span id="result-count" class="font-body text-body-md text-light-on-surface-variant tabular-nums" data-design-text-token="body-md">6 handcrafted pieces</span>
+          <select aria-label="Sort products" class="rounded-full border border-light-outline-variant bg-light-surface-container-lowest px-4 py-2 font-label text-label-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            <option>Sort: Bestselling</option>
+            <option>Price: Low to High</option>
+            <option>Price: High to Low</option>
+            <option>Newest Arrivals</option>
+          </select>
+        </div>
+
+        <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch"><p class="col-span-full text-body-md">Loading ORRIA collection…</p></div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Verbatim Footer -->
+  <footer class="bg-light-surface-container-high border-t border-light-outline-variant pt-10 pb-8">
+    <div class="max-w-7xl mx-auto px-page-margin flex flex-col gap-8">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-gutter-xl">
+        <div class="flex flex-col gap-2">
+          <h4 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Know About Orria</h4>
+          <a href="/" class="font-body text-body-md text-light-on-surface-variant hover:text-light-primary" data-design-text-token="body-md">About Us</a>
+          <a href="/" class="font-body text-body-md text-light-on-surface-variant hover:text-light-primary" data-design-text-token="body-md">Our Artisans</a>
+          <a href="/" class="font-body text-body-md text-light-on-surface-variant hover:text-light-primary" data-design-text-token="body-md">Track Order</a>
+          <a href="/" class="font-body text-body-md text-light-on-surface-variant hover:text-light-primary" data-design-text-token="body-md">Contact Support</a>
+        </div>
+        <div class="flex flex-col gap-2">
+          <h4 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Shop by Category</h4>
+          <a href="#catalog" class="font-body text-body-md text-light-on-surface-variant hover:text-light-primary" data-design-text-token="body-md">Stoneware Vases</a>
+          <a href="#catalog" class="font-body text-body-md text-light-on-surface-variant hover:text-light-primary" data-design-text-token="body-md">Table &amp; Floor Lamps</a>
+          <a href="#catalog" class="font-body text-body-md text-light-on-surface-variant hover:text-light-primary" data-design-text-token="body-md">Wall Art &amp; Mirrors</a>
+          <a href="#catalog" class="font-body text-body-md text-light-on-surface-variant hover:text-light-primary" data-design-text-token="body-md">Cushions &amp; Throws</a>
+        </div>
+        <div class="flex flex-col gap-2">
+          <h4 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Occasions &amp; Gifting</h4>
+          <a href="#catalog" class="font-body text-body-md text-light-on-surface-variant hover:text-light-primary" data-design-text-token="body-md">Housewarming Gifts</a>
+          <a href="#catalog" class="font-body text-body-md text-light-on-surface-variant hover:text-light-primary" data-design-text-token="body-md">Wedding &amp; Anniversary</a>
+          <a href="#catalog" class="font-body text-body-md text-light-on-surface-variant hover:text-light-primary" data-design-text-token="body-md">Festive Brass Decor</a>
+          <a href="#catalog" class="font-body text-body-md text-light-on-surface-variant hover:text-light-primary" data-design-text-token="body-md">Corporate Gifting</a>
+        </div>
+        <div class="flex flex-col gap-2">
+          <h4 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Policies &amp; Care</h4>
+          <a href="/" class="font-body text-body-md text-light-on-surface-variant hover:text-light-primary" data-design-text-token="body-md">Shipping &amp; Dispatch</a>
+          <a href="/" class="font-body text-body-md text-light-on-surface-variant hover:text-light-primary" data-design-text-token="body-md">7-Day Return Policy</a>
+          <a href="/" class="font-body text-body-md text-light-on-surface-variant hover:text-light-primary" data-design-text-token="body-md">Brass &amp; Ceramic Care</a>
+          <a href="/" class="font-body text-body-md text-light-on-surface-variant hover:text-light-primary" data-design-text-token="body-md">Privacy Policy</a>
+        </div>
+      </div>
+
+      <div class="pt-6 border-t border-light-outline-variant flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
+        <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+          Copyright © 2026 Orria Home Decor (orriahomedecor.com). All rights reserved.
+        </p>
+        <div class="flex items-center gap-gutter-sm font-label text-label-md text-light-on-surface-variant">
+          <span data-design-text-token="label-md">UPI</span>
+          <span>·</span>
+          <span data-design-text-token="label-md">Visa</span>
+          <span>·</span>
+          <span data-design-text-token="label-md">Mastercard</span>
+          <span>·</span>
+          <span data-design-text-token="label-md">COD Available</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var cartCount = 2;
+      var cartBadge = document.querySelector('#cart-count span');
+      var cards = document.querySelectorAll('.product-card');
+      var countLabel = document.getElementById('result-count');
+      var fastBox = document.getElementById('filter-fast');
+      var giftBox = document.getElementById('filter-gift');
+
+      function applyFilters() {
+        var priceMode = document.querySelector('input[name="price-filter"]:checked').value;
+        var fastOnly = fastBox.checked;
+        var giftOnly = giftBox.checked;
+        var visible = 0;
+
+        cards.forEach(function (card) {
+          var p = parseInt(card.getAttribute('data-price') || '0', 10);
+          var isFast = card.getAttribute('data-fast') === 'true';
+          var isGift = card.getAttribute('data-gift') === 'true';
+
+          var okPrice =
+            priceMode === 'all' ||
+            (priceMode === 'under1500' && p < 1500) ||
+            (priceMode === '1500to3000' && p >= 1500 && p <= 3000) ||
+            (priceMode === 'above3000' && p > 3000);
+
+          var ok = okPrice && (!fastOnly || isFast) && (!giftOnly || isGift);
+          card.classList.toggle('hidden', !ok);
+          if (ok) visible += 1;
+        });
+
+        countLabel.textContent = visible + ' handcrafted pieces';
+      }
+
+      document.querySelectorAll('input[name="price-filter"]').forEach(function (r) {
+        r.addEventListener('change', applyFilters);
+      });
+      fastBox.addEventListener('change', applyFilters);
+      giftBox.addEventListener('change', applyFilters);
+
+      document.getElementById('reset-filters').addEventListener('click', function () {
+        document.querySelector('input[name="price-filter"][value="all"]').checked = true;
+        fastBox.checked = false;
+        giftBox.checked = false;
+        applyFilters();
+      });
+
+      document.querySelectorAll('.add-to-bag-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          cartCount += 1;
+          if (cartBadge) cartBadge.textContent = String(cartCount);
+          var label = btn.querySelector('span');
+          if (label) {
+            var prev = label.textContent;
+            label.textContent = 'Added to Bag ✓';
+            setTimeout(function () { label.textContent = prev; }, 1200);
+          }
+        });
+      });
+    })();
+  </script>
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(async function(){
+ const SB_URL="https://kuvaxkdhfxzznzidaugv.supabase.co";
+ const SB_KEY="sb_publishable_PiB7aj8bDrfwAjAyDz2I9g_5t9wdtTk";
+ const db=window.supabase.createClient(SB_URL,SB_KEY);
+ const grid=document.getElementById("product-grid");
+ const count=document.getElementById("result-count");
+ const money=n=>"₹"+Number(n||0).toLocaleString("en-IN");
+ let products=[],cart=JSON.parse(localStorage.getItem("orria_cart")||"[]");
+ const countBag=()=>{const n=cart.reduce((a,x)=>a+Number(x.qty||1),0);const el=document.querySelector("#cart-count span");if(el)el.textContent=String(n);};
+ function render(list){
+  if(!list.length){grid.innerHTML='<p class="col-span-full py-12 text-center">No products found.</p>';count.textContent="0 handcrafted pieces";return;}
+  grid.innerHTML=list.map(p=>'<article class="product-card h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-3 flex flex-col gap-3 transition-shadow hover:shadow-md" data-price="'+Number(p.price)+'" data-fast="true" data-gift="false"><a href="/?product='+encodeURIComponent(p.slug||p.id)+'#shop" class="relative w-full aspect-square rounded-md bg-light-surface-container overflow-hidden block"><img src="'+(p.image_url||"")+'" alt="'+String(p.name).replaceAll('"',"&quot;")+'" class="w-full h-full object-cover" loading="lazy"></a><header class="flex flex-col gap-1.5 flex-1"><span class="font-label text-label-md text-light-on-surface-variant">'+(p.category_name||"ORRIA")+'</span><h3 class="font-title text-title-md text-light-on-surface">'+p.name+'</h3><div class="flex items-baseline gap-2 tabular-nums"><span class="font-title text-title-lg">'+money(p.price)+'</span>'+(Number(p.mrp)>Number(p.price)?'<span class="font-body text-body-md line-through text-light-on-surface-variant">'+money(p.mrp)+'</span>':"")+'</div><span class="font-body text-body-md text-light-on-surface-variant">'+(Number(p.stock)>0?"In stock":"Currently unavailable")+'</span></header><button type="button" data-add="'+p.id+'" '+(Number(p.stock)<=0?"disabled":"")+' class="w-full rounded-full bg-light-primary text-white py-2.5 font-label text-label-md disabled:opacity-40">Add to Bag</button></article>').join("");
+  count.textContent=list.length+" handcrafted pieces";
+  grid.querySelectorAll("[data-add]").forEach(btn=>btn.addEventListener("click",()=>{
+   const p=products.find(x=>String(x.id)===btn.dataset.add);if(!p)return;
+   const old=cart.find(x=>String(x.id)===String(p.id));
+   if(old)old.qty=Number(old.qty||1)+1;else cart.push({id:p.id,name:p.name,price:Number(p.price),qty:1,personal:"",variant:""});
+   localStorage.setItem("orria_cart",JSON.stringify(cart));countBag();
+   const prev=btn.textContent;btn.textContent="Added ✓";setTimeout(()=>btn.textContent=prev,1000);
+  }));
+ }
+ try{
+  const [{data,error},{data:cats}]=await Promise.all([
+   db.from("products").select("id,name,slug,price,mrp,stock,image_url,category_id,active").eq("active",true).order("created_at",{ascending:false}),
+   db.from("categories").select("id,name")
+  ]);
+  if(error)throw error;
+  const map=Object.fromEntries((cats||[]).map(c=>[c.id,c.name]));
+  products=(data||[]).map(p=>({...p,category_name:map[p.category_id]||"Decor"}));
+  render(products);
+ }catch(e){grid.innerHTML='<p class="col-span-full py-12 text-center">Collection could not load. Please refresh or try again shortly.</p>';console.error("ORRIA collection",e);}
+ countBag();
+ const reset=document.getElementById("reset-filters");
+ if(reset)reset.addEventListener("click",()=>render(products));
+})();
+</script>
+
+</body></html>
