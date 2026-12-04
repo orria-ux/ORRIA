@@ -37,7 +37,7 @@ module.exports = async function handler(req, res) {
   if (missing.length) return json(res, 500, { error: 'Server payment configuration is incomplete' });
 
   try {
-    const token = String(req.headers.authorization || '').replace(/^Bearer\\s+/i, '');
+    const token = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
     if (!token) return json(res, 401, { error: 'Please log in before checkout' });
     const authResponse = await fetch(process.env.SUPABASE_URL + '/auth/v1/user', {
       headers: { apikey: SUPABASE_PUBLIC_KEY, Authorization: 'Bearer ' + token }
