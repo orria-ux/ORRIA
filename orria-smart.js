@@ -304,6 +304,64 @@
       }
     }, true);
   }
+  function bindTracking() {
+    document.addEventListener("click", async function (event) {
+      var button = event.target.closest && event.target.closest("#track-order-btn");
+      if (!button) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      var input = document.getElementById("track-order-input");
+      var message = document.getElementById("track-status-msg");
+      var orderNumber = input && input.value.trim();
+      var user = window.__ORRIA_SMART_USER;
+      if (!user) {
+        if (message) { message.textContent = "Log in to view your order tracking."; message.classList.remove("hidden"); }
+        location.hash = "#/account";
+        return;
+      }
+      if (!orderNumber) {
+        if (message) { message.textContent = "Enter your ORRIA order number."; message.classList.remove("hidden"); }
+        return;
+      }
+      try {
+        var result = await client.from("orders")
+          .select("order_number,status,payment_status,shipping(courier,awb,tracking_url,status)")
+          .eq("order_number", orderNumber)
+          .eq("email", user.email)
+          .maybeSingle();
+        if (result.error) throw result.error;
+        if (!result.data) {
+          if (message) { message.textContent = "No matching order was found in this account."; message.classList.remove("hidden"); }
+          return;
+        }
+        var order = result.data;
+        var shipping = (order.shipping || [])[0] || null;
+        var details = "Order #" + order.order_number + " — " + String(order.status || "Order received").replace(/_/g, " ");
+        details += " · Payment: " + String(order.payment_status || "pending");
+        if (shipping && shipping.status) details += " · Shipping: " + shipping.status;
+        if (shipping && shipping.courier) details += " · Courier: " + shipping.courier;
+        if (shipping && shipping.awb) details += " · AWB: " + shipping.awb;
+        if (message) { message.textContent = details; message.classList.remove("hidden"); }
+        if (shipping && shipping.tracking_url) {
+          var link = document.getElementById("orria-live-tracking-link");
+          if (!link) {
+            link = document.createElement("a");
+            link.id = "orria-live-tracking-link";
+            link.className = "font-label text-label-md text-light-primary underline";
+            message.insertAdjacentElement("afterend", link);
+          }
+          link.href = shipping.tracking_url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = "Open courier tracking";
+          link.classList.remove("hidden");
+        }
+      } catch (error) {
+        console.error("ORRIA order tracking:", error);
+        if (message) { message.textContent = "Unable to retrieve tracking right now. Please try again."; message.classList.remove("hidden"); }
+      }
+    }, true);
+  }
   async function restoreSession() {
     var result = await client.auth.getSession();
     if (result.error) throw result.error;
@@ -332,6 +390,7 @@
       bindCoupon();
       blockPreviewCheckout();
       bindAuth();
+      bindTracking();
       fillDelivery(null);
       await restoreSession();
       var result = await client.from("products")
