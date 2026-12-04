@@ -1,4 +1,5 @@
 const RAZORPAY_BASE = 'https://api.razorpay.com/v1';
+const SUPABASE_PUBLIC_KEY = 'sb_publishable_PiB7aj8bDrfwAjAyDz2I9g_5t9wdtTk';
 
 function json(res, status, body) {
   res.status(status).setHeader('Content-Type', 'application/json').send(JSON.stringify(body));
@@ -36,6 +37,14 @@ module.exports = async function handler(req, res) {
   if (missing.length) return json(res, 500, { error: 'Server payment configuration is incomplete' });
 
   try {
+    const token = String(req.headers.authorization || '').replace(/^Bearer\\s+/i, '');
+    if (!token) return json(res, 401, { error: 'Please log in before checkout' });
+    const authResponse = await fetch(process.env.SUPABASE_URL + '/auth/v1/user', {
+      headers: { apikey: SUPABASE_PUBLIC_KEY, Authorization: 'Bearer ' + token }
+    });
+    if (!authResponse.ok) return json(res, 401, { error: 'Your session has expired. Please log in again.' });
+    const authUser = await authResponse.json();
+    if (!authUser.email) return json(res, 401, { error: 'A verified customer session is required' });
     const body = req.body || {};
     const orderNumber = safeText(body.orderNumber, 32);
     const pin = safeText(body.pin, 6);
@@ -45,6 +54,7 @@ module.exports = async function handler(req, res) {
     const address = safeText(body.address, 1000);
 
     if (!/^ORR-?\d{7,10}$/i.test(orderNumber)) return json(res, 400, { error: 'Invalid ORRIA order number' });
+    if (String(customer.email || '').toLowerCase() !== String(authUser.email).toLowerCase()) return json(res, 403, { error: 'Customer account does not match this session' });
     if (!/^\d{6}$/.test(pin)) return json(res, 400, { error: 'Invalid PIN' });
     if (!/^\d{10}$/.test(String(customer.phone || ''))) return json(res, 400, { error: 'Invalid mobile number' });
     if (!safeText(customer.name, 120) || !address || !items.length || items.length > 50) return json(res, 400, { error: 'Incomplete order details' });
