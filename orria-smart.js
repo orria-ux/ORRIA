@@ -308,6 +308,7 @@
     var result = await client.auth.getSession();
     if (result.error) throw result.error;
     if (result.data.session) await syncCustomer(result.data.session);
+    else { if (window.__ORRIA_APP__ && window.__ORRIA_APP__.setUser) window.__ORRIA_APP__.setUser(null); fillDelivery(null); }
     client.auth.onAuthStateChange(function (_event, session) {
       Promise.resolve().then(function () { return syncCustomer(session); }).catch(function (error) {
         console.error("ORRIA session sync:", error);
@@ -331,6 +332,7 @@
       bindCoupon();
       blockPreviewCheckout();
       bindAuth();
+      fillDelivery(null);
       await restoreSession();
       var result = await client.from("products")
         .select("id,name,slug,description,seo_title,seo_description,image_alt,price,mrp,stock,image_url,active,category_id")
