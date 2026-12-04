@@ -1,8 +1,8 @@
 <!DOCTYPE html><html lang="en"><head>
-<meta name="description" content="Orria Home Decor: hand-thrown stoneware, brass, linen and housewarming gifts, handcrafted in India.">
+<meta name="description" content="Shop handcrafted home décor, thoughtful housewarming gifts and artisan-made accents at Orria Home Decor. Discover distinctive pieces for every room.">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Orria Home Decor — Handcrafted Decor &amp; Housewarming Gifts</title>
+  <title>Orria Home Decor | Handcrafted Home Décor & Gifts in India</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
@@ -155,6 +155,19 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       vertical-align: middle;
     }
   </style>
+
+<link rel="canonical" href="https://orriahomedecor.com/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Orria Home Decor">
+<meta property="og:title" content="Orria Home Decor | Handcrafted Home Décor &amp; Gifts in India">
+<meta property="og:description" content="Shop handcrafted home décor, thoughtful housewarming gifts and artisan-made accents at Orria Home Decor.">
+<meta property="og:url" content="https://orriahomedecor.com/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Orria Home Decor | Handcrafted Home Décor &amp; Gifts in India">
+<meta name="twitter:description" content="Shop handcrafted home décor, thoughtful housewarming gifts and artisan-made accents at Orria Home Decor.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Orria Home Decor","url":"https://orriahomedecor.com/","description":"Handcrafted home décor and thoughtful gifts from Orria Home Decor."}</script>
+
 </head><body class="bg-light-surface text-light-on-surface font-body antialiased min-h-screen flex flex-col">
 <div id="store-hdr"><header class="sticky top-0 z-40 bg-light-surface-container-lowest border-b border-light-outline-variant">
     <div class="max-w-7xl mx-auto px-page-margin py-3 flex items-center justify-between gap-gutter-lg">
@@ -1963,12 +1976,12 @@ openInfo=function(k){var d=INFO[k];if(d&&d.faq){$('#info-title').textContent='Fr
 
 /* ---------- Router ---------- */
 function route(){
-  var p=(location.hash.match(/^#\/(\w+)/)||[])[1];if(PAGES.indexOf(p)<0)p='home';
+  var p=(location.pathname.match(/^\/products\/[^/]+\/?$/)?'product':(location.hash.match(/^#\/(\w+)/)||[])[1]);if(PAGES.indexOf(p)<0)p='home';
   $$('[data-page]').forEach(function(d){var on=d.getAttribute('data-page')===p;d.classList.toggle('hidden',!on);d.classList.toggle('flex',on)});
   var c=!!CHK[p];
   ['store-hdr','store-ftr'].forEach(function(i){$('#'+i).classList.toggle('hidden',c)});
   ['chk-hdr','chk-ftr'].forEach(function(i){$('#'+i).classList.toggle('hidden',!c)});
-  document.title=TITLES[p]+' — Orria Home Decor';
+  if(!(p==='product'&&location.pathname.indexOf('/products/')===0))document.title=TITLES[p]+' — Orria Home Decor';
   if(p==='cart')renderCart();if(p==='account')renderAccount();if(p==='wishlist')renderWish();if(p==='orders'){if(!me()){SS.set('#/orders');location.hash='#/account';return}ohFilter='all';renderOrders()}
   scrollTo(0,0);
 }
