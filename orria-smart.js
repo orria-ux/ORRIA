@@ -30,8 +30,12 @@
     var alt = p.image_alt || p.name || "ORRIA home decor";
     var slug = p.slug || "";
     var stock = Number(p.stock || 0);
+    var category = p.categories || {};
+    var tags = [].concat(Array.isArray(p.gift_tags) ? p.gift_tags : [], category.slug || "", category.name || "").join(" ").toLowerCase();
+    var fast = Number(p.dispatch_days || 3) <= 1;
+    var giftable = !!p.is_giftable;
     return '<article data-product-id="' + esc(p.id) + '" data-product-slug="' + esc(slug) +
-      '" data-price="' + price + '" data-fast="false" data-gift="false" class="product-card h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-3 flex flex-col gap-3 transition-shadow duration-surface-enter hover:shadow-md">' +
+      '" data-tags="' + esc(tags) + '" data-price="' + price + '" data-fast="' + fast + '" data-gift="' + giftable + '" class="product-card h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-3 flex flex-col gap-3 transition-shadow duration-surface-enter hover:shadow-md">' +
       '<a href="/products/' + encodeURIComponent(slug) + '" data-product-slug="' + esc(slug) +
       '" class="relative w-full aspect-square rounded-md bg-light-surface-container overflow-hidden block">' +
       '<img src="' + esc(image) + '" alt="' + esc(alt) + '" loading="lazy" class="w-full h-full object-cover">' +
@@ -574,12 +578,16 @@
       fillDelivery(null);
       await restoreSession();
       var result = await client.from("products")
-        .select("id,name,slug,description,seo_title,seo_description,image_alt,price,mrp,stock,image_url,active,category_id")
+        .select("id,name,slug,description,seo_title,seo_description,image_alt,price,mrp,stock,image_url,active,category_id,gift_tags,is_giftable,dispatch_days,is_featured,is_new_arrival,sort_order,categories(name,slug)")
         .eq("active", true)
-        .order("created_at", { ascending: false });
+        .order("is_featured", { ascending: false }).order("sort_order", { ascending: true }).order("created_at", { ascending: false });
       if (result.error) throw result.error;
       var products = result.data || [];
       window.__ORRIA_PRODUCTS__ = products;
+      var fastLabel = document.querySelector("#filter-fast") && document.querySelector("#filter-fast").closest("label");
+      if (fastLabel) fastLabel.innerHTML = fastLabel.innerHTML.replace(/Same Day Dispatch/i, "Dispatch in 1 day");
+      var giftLabel = document.querySelector("#filter-gift") && document.querySelector("#filter-gift").closest("label");
+      if (giftLabel) giftLabel.innerHTML = giftLabel.innerHTML.replace(/Gift wrap available/i, "Giftable items");
       var pathMatch = location.pathname.match(/^\/products\/([^/]+)\/?$/);
       var current = window.__ORRIA_PRODUCT_DATA__ || null;
       if (!current && pathMatch) {
