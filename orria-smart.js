@@ -87,11 +87,66 @@
       if (label) label.textContent = "Out of Stock";
     }
   }
+  function couponMessage(message, isError) {
+    var status = document.getElementById("coupon-status");
+    if (!status) return;
+    status.textContent = message;
+    status.classList.remove("hidden");
+    status.classList.toggle("text-light-error", !!isError);
+    status.classList.toggle("text-light-secondary", !isError);
+  }
+  function bindCoupon() {
+    var input = document.getElementById("coupon-input");
+    if (input) input.placeholder = "Promo code (try WELCOME150)";
+    document.addEventListener("click", async function (event) {
+      var button = event.target.closest && event.target.closest("#apply-coupon-btn");
+      if (!button) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      var code = (input && input.value || "").trim().toUpperCase();
+      var cart = window.__ORRIA_APP__ && window.__ORRIA_APP__.getCart ? window.__ORRIA_APP__.getCart() : [];
+      var subtotal = cart.reduce(function (sum, item) { return sum + Number(item.price || 0) * Number(item.qty || 0); }, 0);
+      if (!code || !subtotal) {
+        if (window.__ORRIA_APP__ && window.__ORRIA_APP__.clearCoupon) window.__ORRIA_APP__.clearCoupon();
+        window.__ORRIA_COUPON_CODE = null;
+        return couponMessage("Add an item and enter an active coupon code.", true);
+      }
+      try {
+        var result = await client.rpc("validate_orria_coupon", { p_code: code, p_subtotal: subtotal });
+        if (result.error) throw result.error;
+        if (!result.data || result.data.valid !== true) {
+          if (window.__ORRIA_APP__ && window.__ORRIA_APP__.clearCoupon) window.__ORRIA_APP__.clearCoupon();
+          window.__ORRIA_COUPON_CODE = null;
+          return couponMessage(result.data && result.data.error || "This coupon is invalid or inactive.", true);
+        }
+        var discount = Number(result.data.discountAmount || 0);
+        window.__ORRIA_COUPON_CODE = result.data.code || code;
+        if (window.__ORRIA_APP__ && window.__ORRIA_APP__.setDiscountAmount) window.__ORRIA_APP__.setDiscountAmount(discount);
+        var label = document.querySelector("#discount-row span");
+        if (label) label.textContent = "Coupon Discount";
+        couponMessage(window.__ORRIA_COUPON_CODE + " applied — " + inr(discount) + " off your order.", false);
+      } catch (error) {
+        console.error("ORRIA coupon validation:", error);
+        couponMessage("Coupon validation is temporarily unavailable. Please try again.", true);
+      }
+    }, true);
+  }
+  function blockPreviewCheckout() {
+    document.addEventListener("click", function (event) {
+      var button = event.target.closest && event.target.closest("#place-order-btn");
+      if (!button || !/\\.vercel\\.app$/i.test(location.hostname)) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      couponMessage("Preview only: secure checkout is not enabled here. No order has been placed.", true);
+    }, true);
+  }
   async function boot() {
     try {
       await loadSdk();
       client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
       window.ORRIA_SB = client;
+      bindCoupon();
+      blockPreviewCheckout();
       var result = await client.from("products")
         .select("id,name,slug,description,seo_title,seo_description,image_alt,price,mrp,stock,image_url,active,category_id")
         .eq("active", true)
