@@ -1280,12 +1280,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
         <!-- Coupon Code -->
         <div class="flex items-center gap-gutter-sm">
-          <input id="coupon-input" type="text" placeholder="Promo code (try ORRIA10)" aria-label="Promo code" class="flex-1 rounded-full border border-light-outline-variant bg-light-surface-container-lowest px-4 py-2 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+          <input id="coupon-input" type="text" placeholder="Promo code" aria-label="Promo code" class="flex-1 rounded-full border border-light-outline-variant bg-light-surface-container-lowest px-4 py-2 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
           <button type="button" id="apply-coupon-btn" class="rounded-full border border-light-outline-variant bg-light-surface-container-lowest px-4 py-2 font-label text-label-md text-light-primary hover:bg-light-surface-container">
             <span data-design-text-token="label-md">Apply</span>
           </button>
         </div>
-        <p id="coupon-status" class="hidden font-body text-body-md text-light-secondary" data-design-text-token="body-md">ORRIA10 applied — 10% off your order!</p>
+        <p id="coupon-status" class="hidden font-body text-body-md text-light-secondary" data-design-text-token="body-md"></p>
 
         <!-- Price Breakdown -->
         <div class="flex flex-col gap-2.5 py-4 border-y border-light-outline-variant tabular-nums">
@@ -1657,12 +1657,6 @@ function pdpItem0(){
 var buy=$$('[data-page=product] button').filter(function(b){return /Buy Now/.test(b.textContent)})[0];if(buy)buy.id='pdp-buy-btn';
 
 /* coupon + place order */
-$('#apply-coupon-btn').addEventListener('click',function(){
-  var c=($('#coupon-input').value||'').trim().toUpperCase(),s=$('#coupon-status');
-  if(c==='ORRIA10'){discountRate=.1;s.textContent='ORRIA10 applied — 10% off your order!';s.classList.remove('hidden');s.classList.remove('text-light-error')}
-  else{discountRate=0;s.textContent='That code isn’t valid. Try ORRIA10.';s.classList.remove('hidden');s.classList.add('text-light-error')}
-  renderCart();
-});
 $('#place-order-btn').addEventListener('click',function(){
   if(!cart.length)return;
   var u=me();if(!u){SS.set('#/cart');location.hash='#/account';return}
@@ -1962,7 +1956,7 @@ var _ui=uiAuth;uiAuth=function(){_ui();var u=me(),n=$('#rv-name');if(n&&u&&!n.va
 uiAuth();
 
 /* ---------- More info pages ---------- */
-INFO['faq']={faq:[['How long does delivery take?','Pieces marked Next Day Dispatch leave our studio the day after you order. Standard delivery usually takes 3–5 days. Use the pincode check on a product page for your estimate.'],['Is delivery free?','Yes, delivery is free across India at checkout.'],['Can I personalise a product?','Some products offer engraving. Tick “Personalise with engraving” on the product page and add up to 20 characters. Personalised items cannot be returned unless damaged.'],['Can I add a gift note or gift wrap?','Yes. Switch on the gift option on the product page to add a message and handloom linen gift wrap.'],['How do I track my order?','Open Order history from your account and tap Track order, or use the Track Order box on your order confirmation page.'],['Do you have a promo code?','Enter ORRIA10 in the Promo code box at checkout for 10% off your order.'],['What is your return policy?','Tell us within 7 days of delivery if something is not right and we will help with a return or replacement.'],['Which payment methods are available?','UPI and Cash on Delivery are available at checkout.']]};
+INFO['faq']={faq:[['How long does delivery take?','Pieces marked Next Day Dispatch leave our studio the day after you order. Standard delivery usually takes 3–5 days. Use the pincode check on a product page for your estimate.'],['Is delivery free?','Yes, delivery is free across India at checkout.'],['Can I personalise a product?','Some products offer engraving. Tick “Personalise with engraving” on the product page and add up to 20 characters. Personalised items cannot be returned unless damaged.'],['Can I add a gift note or gift wrap?','Yes. Switch on the gift option on the product page to add a message and handloom linen gift wrap.'],['How do I track my order?','Open Order history from your account and tap Track order, or use the Track Order box on your order confirmation page.'],['Do you have a promo code?','Enter an active promo code in the Promo code box at checkout. The current WELCOME150 offer gives ₹150 off orders of ₹999 or more, while the coupon is active.'],['What is your return policy?','Tell us within 7 days of delivery if something is not right and we will help with a return or replacement.'],['Which payment methods are available?','UPI and Cash on Delivery are available at checkout.']]};
 INFO['terms & policies']=['Terms & policies','By placing an order you agree to provide correct delivery details and to pay the price shown at checkout. Prices are in Indian Rupees and include applicable taxes.','Handmade pieces vary slightly in colour, glaze and finish, and this is not a defect. Delivery times are estimates. Returns follow our 7-day return policy, and personalised items are not returnable unless damaged.','We may update these terms from time to time. The version on this page applies to orders placed after the update.'];
 INFO['complaints']=['Complaints','We want to put things right. If something went wrong with an order, write to us at hello@orriahomedecor.com with your order number (see Order history) and a short description. Photos help if an item arrived damaged.','We will reply as soon as we can and keep you updated until it is resolved.'];
 INFO['contact us']=INFO['contact support'];
