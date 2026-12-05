@@ -1,5 +1,6 @@
 const crypto = require('crypto');
 const RAZORPAY_BASE = 'https://api.razorpay.com/v1';
+const SUPABASE_PUBLIC_KEY = 'sb_publishable_PiB7aj8bDrfwAjAyDz2I9g_5t9wdtTk';
 
 function json(res, status, body) {
   res.status(status).setHeader('Content-Type', 'application/json').send(JSON.stringify(body));
@@ -30,6 +31,14 @@ module.exports = async function handler(req, res) {
   if (required.some((name) => !process.env[name])) return json(res, 500, { error: 'Server payment configuration is incomplete' });
 
   try {
+    const token = String(req.headers.authorization || '').replace(/^Bearer\\s+/i, '');
+    if (!token) return json(res, 401, { error: 'Please log in to verify this payment' });
+    const authResponse = await fetch(process.env.SUPABASE_URL + '/auth/v1/user', {
+      headers: { apikey: SUPABASE_PUBLIC_KEY, Authorization: 'Bearer ' + token }
+    });
+    if (!authResponse.ok) return json(res, 401, { error: 'Your session has expired. Please log in again.' });
+    const authUser = await authResponse.json();
+    if (!authUser.email) return json(res, 401, { error: 'A verified customer session is required' });
     const { orderNumber, razorpay_order_id: razorpayOrderId, razorpay_payment_id: paymentId, razorpay_signature: signature } = req.body || {};
     if (![orderNumber, razorpayOrderId, paymentId, signature].every((value) => typeof value === 'string' && value.length > 0)) {
       return json(res, 400, { error: 'Missing payment verification fields' });
@@ -43,6 +52,7 @@ module.exports = async function handler(req, res) {
     );
     const localOrder = orders[0];
     if (!localOrder) return json(res, 404, { error: 'ORRIA order not found' });
+    if (String(localOrder.email || '').toLowerCase() !== String(authUser.email).toLowerCase()) return json(res, 403, { error: 'This order does not belong to the signed-in customer' });
     if (localOrder.razorpay_order_id !== razorpayOrderId) return json(res, 400, { error: 'Razorpay order does not match ORRIA order' });
 
     const orderResponse = await fetch(`${RAZORPAY_BASE}/orders/${encodeURIComponent(razorpayOrderId)}`, {
